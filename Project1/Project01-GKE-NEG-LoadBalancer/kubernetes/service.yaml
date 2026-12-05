@@ -1,0 +1,23 @@
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: neg-demo-service
+  namespace: neg-lab
+
+  annotations:
+    cloud.google.com/neg: '{"ingress": true}'
+    cloud.google.com/backend-config: '{"default": "neg-backend-config"}'
+
+spec:
+  type: ClusterIP
+
+  selector:
+    app: neg-demo
+
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      protocol: TCP
+

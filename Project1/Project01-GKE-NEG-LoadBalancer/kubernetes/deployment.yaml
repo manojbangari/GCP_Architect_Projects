@@ -1,0 +1,61 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: neg-demo
+  namespace: neg-lab
+spec:
+  replicas: 3
+
+  selector:
+    matchLabels:
+      app: neg-demo
+
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+
+  template:
+    metadata:
+      labels:
+        app: neg-demo
+
+    spec:
+      terminationGracePeriodSeconds: 30
+
+      containers:
+        - name: web
+          image: hashicorp/http-echo:1.0.0
+
+          args:
+            - "-listen=:8080"
+            - "-text=Hello from GKE NEG Load Balancer"
+
+          ports:
+            - name: http
+              containerPort: 8080
+
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 5
+
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+

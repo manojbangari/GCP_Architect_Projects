@@ -1,0 +1,24 @@
+
+apiVersion: cloud.google.com/v1
+kind: BackendConfig
+metadata:
+  name: neg-backend-config
+  namespace: neg-lab
+spec:
+  timeoutSec: 30
+
+  connectionDraining:
+    drainingTimeoutSec: 30
+
+  healthCheck:
+    checkIntervalSec: 10
+    timeoutSec: 5
+    healthyThreshold: 1
+    unhealthyThreshold: 3
+    type: HTTP
+    requestPath: /
+    port: 8080
+
+  securityPolicy:
+    name: gke-neg-cloud-armor
+
